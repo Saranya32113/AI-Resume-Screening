@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Resume Screening</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f6f9;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 12px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        textarea, input {
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 12px;
+            width: 100%;
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #007bff;
+            color: white;
+        }
+
+        .strong { color: green; font-weight: bold; }
+        .moderate { color: orange; font-weight: bold; }
+        .notfit { color: red; font-weight: bold; }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>🚀 AI Resume Screening System</h2>
+
+<form method="POST" enctype="multipart/form-data">
+    <label>Job Description:</label>
+    <textarea name="job_desc" required></textarea>
+
+    <label>Upload Resumes (PDF):</label>
+    <input type="file" name="resumes" multiple required>
+
+    <p id="fileList"></p>
+
+    <button type="submit">Analyze</button>
+</form>
+
+<script>
+document.querySelector('input[type="file"]').addEventListener('change', function(e) {
+    let files = Array.from(e.target.files).map(f => f.name);
+    document.getElementById("fileList").innerText = "Selected: " + files.join(", ");
+});
+</script>
+
+{% if results %}
+<h3>📊 Results</h3>
+
+<p><b>Uploaded Files:</b> {{ file_names | join(', ') }}</p>
+
+<table>
+<tr>
+    <th>Rank</th>
+    <th>Candidate</th>
+    <th>Score</th>
+    <th>Strengths</th>
+    <th>Gaps</th>
+    <th>Recommendation</th>
+</tr>
+
+{% for r in results %}
+<tr>
+    <td>{{ loop.index }}</td>
+
+    <td>
+    {% if loop.index == 1 %}
+    🥇 {{ r.name }}
+    {% else %}
+    {{ r.name }}
+    {% endif %}
+    </td>
+
+    <td style="
+        color:
+        {% if r.score > 70 %}green
+        {% elif r.score > 50 %}orange
+        {% else %}red
+        {% endif %}
+    ">
+    {{ r.score }}%
+    </td>
+
+    <td>{{ r.strengths | join(', ') }}</td>
+    <td>{{ r.gaps | join(', ') }}</td>
+
+    <td class="{% if r.recommendation=='Strong Fit' %}strong{% elif r.recommendation=='Moderate Fit' %}moderate{% else %}notfit{% endif %}">
+        {{ r.recommendation }}
+    </td>
+</tr>
+{% endfor %}
+</table>
+{% endif %}
+
+</div>
+
+</body>
+</html>
